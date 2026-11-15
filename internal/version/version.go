@@ -4,4 +4,4 @@
 package version
 
 // Version is the RUNTIDE version.
-var Version = "0.9.2-dev"
+var Version = "1.0.0-dev"
