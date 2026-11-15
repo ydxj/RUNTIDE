@@ -2,7 +2,16 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
-## 0.9.2 (release candidate)
+## 1.0.0
+
+First stable release. Docker isolation was exercised for real (Docker 27.4: output from the container's Linux userland,
+`network=none`, `memory=256m`, one bind mount) and the MCP server was driven by the official MCP Inspector at all three
+permission levels; Claude Code and Codex were not available. That run found and fixed a defect that made TypeScript-SDK MCP
+clients reject every tool (boolean output schemas). Also: console windows no longer flash while the engine runs helper programs
+(0.9.0 and 0.9.1), the server container creates its data directory for its non-root user, 18 Dependabot alerts resolved, CI green.
+No database change. Claude Code and Codex, a clean VM and Windows 10, and cross-machine replay are still untried.
+
+Changes included from the unreleased 0.9.2 notes:
 
 Fixed: console windows flashed on screen while the engine probed tools, Docker, WSL and git (0.9.0 and 0.9.1); every helper process
 now starts without a visible window (`internal/procutil`, guarded by a test). See [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).

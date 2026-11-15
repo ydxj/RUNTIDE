@@ -39,11 +39,14 @@ Validation refuses: invalid image references, `network` values other than empty 
 expose sensitive host locations (user profile secrets, system directories), and malformed ports. The workspace directory is the
 only automatic mount.
 
-**Verification status:** the generated `docker run` command lines and the validation are unit-tested, and a test proves that an
-unavailable engine or image makes the execution **fail** instead of running the command natively. A real container execution is
-covered by `TestDockerIsolationRunsCommandsInsideAContainer`, which runs only when the Docker engine answers and a small local
-image exists; it was **skipped on the build machine because Docker Desktop was not running**, so a real container run has not
-been observed.
+**Verification status:** the generated `docker run` command lines and the validation are unit-tested, a test proves that an
+unavailable engine or image makes the execution **fail** instead of running the command natively, and
+`TestDockerIsolationRunsCommandsInsideAContainer` runs a real container (it still skips, saying so, when no engine answers or no
+local `busybox`/`alpine` image exists; it never pulls). It was run for real on Docker 27.4 (Linux containers on WSL2). Observed
+on a running container with `docker inspect`: `network=none`, `memory=268435456` (256m), not privileged, one bind mount (the
+workspace at `/workspace`), and the container is gone when the execution ends. Inside it `uname` reports Linux, the process runs
+as the image's user, the host's `C:\` is not visible, and the network is unreachable. The container does **not** drop
+capabilities, set a PID limit or make the root file system read-only: those are the image's and your configuration's job.
 
 ## WSL2 (level 4)
 

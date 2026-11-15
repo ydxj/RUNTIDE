@@ -16,7 +16,7 @@ self-hosted receipt server. No cloud account, no telemetry; nothing leaves your 
 
 > The animation and screenshots are captured from the running application against real executions
 > (`tests/e2e/demo.spec.ts`, `tests/e2e/screenshots.spec.ts`); the animation is assembled by `build/tools/mkgif`.
-> RUNTIDE is a release candidate (0.9.2). See [Status](#status) and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for what is and is not finished.
+> This is RUNTIDE 1.0.0. See [Status](#status) and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for what is and is not finished.
 
 ## The workflow
 
@@ -169,17 +169,18 @@ approval, secrets are redacted, the local API is loopback + token + origin/host 
 
 ## Status
 
-0.9.2 is the release candidate for 1.0.0. Evidence is in [docs/TESTING.md](docs/TESTING.md); the full list of limitations is in
+1.0.0. Evidence is in [docs/TESTING.md](docs/TESTING.md); the full list of limitations is in
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
-* **Implemented and tested on Windows**: projects (edit, archive, defaults), workspaces and lifecycle, managed, worktree and
-  **WSL2** isolation (a real Ubuntu distribution), the recorder, verification pipelines and reusable profiles, file changes, Run
-  Receipts (export, import, verify with separate integrity/signature states, inspect, HTML, sign, compare, replay with
-  pre-flight and approval), orphan recovery, retention, the CLI, the MCP server (SDK client and real stdio), the desktop pages,
-  the installer (fresh, upgrade from 0.2.0 with data kept, uninstall), and the self-hosted server including a **Linux build run
-  in WSL2**.
-* **Not run for real**: Docker isolation (the engine was not running; failure and no-fallback paths are tested), the server
-  container image, and Claude Code / Codex (no client available).
+* **Implemented and tested on Windows**: projects (edit, archive, defaults), workspaces and lifecycle, managed, worktree,
+  **Docker** (real containers) and **WSL2** (a real Ubuntu distribution) isolation, the recorder, verification pipelines and
+  reusable profiles, file changes, Run Receipts (export, import, verify with separate integrity/signature states, inspect, HTML,
+  sign, compare, replay with pre-flight and approval), orphan recovery, retention, the CLI, the MCP server (driven by the official
+  **MCP Inspector**, a separate TypeScript implementation, at all three permission levels), the desktop pages, the installer
+  (fresh, upgrade from 0.2.0 and from the previous version with data kept, uninstall), and the self-hosted server including its
+  container image (built and health-checked in CI) and a Linux build run in WSL2.
+* **Not tried**: Claude Code and Codex themselves (no client was available; the documented setup steps are unverified), a clean
+  virtual machine and Windows 10, and replay of a receipt on a different machine.
 * **Not implemented**: PostgreSQL for the server, PDF reports, a web UI for the server.
 * Binaries are unsigned (SmartScreen will warn); the product name has not been legally cleared; no external security audit
   ([docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) is a self-review).

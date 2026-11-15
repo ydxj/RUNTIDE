@@ -4,6 +4,10 @@
 SDK) that lets an MCP-capable agent use RUNTIDE: create workspaces, run verification, and read real evidence instead of guessing.
 It talks to your local engine and starts one if none is running.
 
+**Tested clients:** the Go SDK client and the official MCP Inspector (TypeScript SDK, 1.0.3) over stdio at all three levels. Claude
+Code and Codex were not available for testing. If a client cannot list the tools, run `runtide mcp check` and open an issue with
+the client name and version.
+
 ```text
 runtide-mcp.exe --level read|controlled|sensitive     (default: controlled)
 ```

@@ -54,8 +54,12 @@ func checkRef(field, v string) error {
 }
 
 // Out is the structured result of every tool.
+//
+// The jsonschema description is required, not decoration: an empty schema for `any` is serialised
+// as the boolean `true`, and the MCP TypeScript SDK (used by Claude Code and many other clients)
+// rejects a boolean property schema, which makes the client refuse the whole tool list.
 type Out struct {
-	Result any `json:"result"`
+	Result any `json:"result" jsonschema:"the tool result; its shape depends on the tool"`
 }
 
 type refIn struct {

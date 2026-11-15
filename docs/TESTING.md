@@ -20,25 +20,25 @@ approval gate, rollback, traversal rejection), ports (IPv4/IPv6/UDP ownership of
 redaction, health state machine, env files, diagnostics fixes (never overwrite, never outside roots), CLI (exit codes, JSON,
 confirmation).
 
-## Results of the last full run (0.9.1; Windows 11 Pro 10.0.26200, Go 1.27.3, Node 24.14)
+## Results of the last full run (1.0.0; Windows 11 Pro 10.0.26200, Go 1.27.3, Node 24.14)
 
 | Check | Result |
 | --- | --- |
 | `gofmt`, `go vet`, `golangci-lint` | clean; 0 issues |
-| Go tests (`./cmd ./internal ./tests/e2ehost ./tests/scenario ./build .`) | **29 packages OK, 0 failed** (re-run in full for 0.9.1; the Docker container test still skips when no engine is running) |
-| The one skipped test | `TestDockerIsolationRunsCommandsInsideAContainer`: Docker Desktop was not running, so **no container was run** |
-| Race detector (`go test -race`, Git Bash) | clean on server, store, verification, execution, receipts, receiptcore, capsule, supervisor, mcpserver, files, config |
+| Go tests (`./cmd ./internal ./tests/e2ehost ./tests/scenario ./build .`) | **30 packages OK, 189 tests passed, 0 failed, 0 skipped** (the Docker container test now runs) |
+| Docker isolation (Docker 27.4, Linux containers, `busybox`) | `TestDockerIsolationRunsCommandsInsideAContainer` and the no-fallback test **pass for real**. On a live container `docker inspect` showed `network=none`, `memory=268435456`, `privileged=false`, one bind mount (`/workspace`); output came from the Linux userland; the container is gone afterwards. A final run with the 1.0.0 CLI also exported a receipt that verified |
+| Race detector (`go test -race`, Git Bash) | **0 races** on server, store, verification, execution (with the real Docker tests), receipts, capsule, supervisor, mcpserver, files, config, procutil |
 | Frontend: `tsc --noEmit`, ESLint (0 warnings), Prettier | clean |
 | Vitest | **41 passed** (9 files) |
-| Playwright (real engine through the `e2ehost` bridge, Microsoft Edge) | **12 passed**; the screenshots spec is skipped unless `SCREENSHOTS=1` and passed separately |
-| Installer (`build/tools/test-installer.ps1`) | **28 checks, 0 failed, for each of two runs** (the old-version upgrade differs): fresh install, files, registration, CLI and MCP from the install folder, desktop app window, uninstall; upgrade from the **real 0.2.0 installer** (project, execution and output kept, `pre-migration-v2-...` backup written) and from the **0.9.0 installer** with `-SameSchema` (data kept, no backup needed) |
+| Playwright (real engine through the `e2ehost` bridge, Microsoft Edge) | **12 passed** (app, execution, management); the screenshots and demo specs are skipped unless `SCREENSHOTS=1` / `DEMO=1` |
+| Installer (`build/tools/test-installer.ps1`) | **28 checks, 0 failed, for each of three upgrade paths**: fresh install, files, registration, CLI and MCP from the install folder, desktop app window, uninstall; upgrade from the real **0.2.0** installer (project, execution and output kept, `pre-migration-v2-...` backup written) and from the **0.9.1** and **0.9.2** installers with `-SameSchema` (data kept, no backup needed) |
 | Linux server | built with `GOOS=linux CGO_ENABLED=0` and run **inside WSL2 Ubuntu** against a receipt made on Windows (part of the Go suite) |
-| MCP server | `runtide mcp check` on the built binary: 9 / 14 / 18 tools at `read` / `controlled` / `sensitive`; handshake and read-only calls succeed |
-| GitHub Actions CI (`go`, `frontend`, `docker`) | **All green** on commit `7913c20` (run 8 of CI; the 0.9.0 code plus the fixes, before the version bump to 0.9.1): gofmt, vet, golangci-lint, Go tests, race detector, Linux server build, Playwright end-to-end tests on a Windows runner, frontend checks, and the **server container image built and its `/healthz` checked inside the running container** |
+| MCP server | `runtide mcp check` on the built binary: 9 / 14 / 18 tools at `read` / `controlled` / `sensitive`. Driven by the **official MCP Inspector 1.0.3 (TypeScript SDK)** over stdio at all three levels: the same 9 / 14 / 18 tools; `create_workspace` at the read level is refused (`unknown tool`); `start_workspace` before approval is refused with the reason; after a human `workspace approve` it runs (`RUNNING`). This found and fixed boolean output schemas that the TypeScript SDK rejects (`internal/mcpserver/schema_test.go`). **Claude Code and Codex were not available** |
+| GitHub Actions CI (`go`, `frontend`, `docker`) | Green on every push since the CI repairs (the last run checked before this release was on the 0.9.1 source): gofmt, vet, golangci-lint, Go tests, race detector, Linux server build, Playwright end-to-end tests on a Windows runner, frontend checks, and the **server container image built and its `/healthz` checked inside the running container**. The 1.0.0 commit itself has to pass CI before the release is published |
 | Dependabot | **0 open alerts** (18 closed by the 0.9.1 dependency updates) |
 | WSL2 isolation | a real execution inside Ubuntu on WSL2 (part of the Go suite) |
 
-The race detector and Playwright rows were last run locally for 0.9.0; CI runs both on every push (green on `7913c20`).
+The race detector and Playwright were run locally for 1.0.0 (rows above); CI also runs both on every push.
 
 Race detector note: run it from Git Bash with `CGO_ENABLED=1` and `C:\msys64\ucrt64\bin` on `PATH`. From PowerShell on the build machine
 ThreadSanitizer failed to start (an address-space allocation error) before running any test, so those runs prove nothing.
@@ -68,7 +68,7 @@ that would have caught a crash found during development).
 * `powershell -File build\tools\test-installer.ps1 -New dist\RUNTIDE-<ver>-setup.exe -Old <older installer>`: installer fresh/upgrade/uninstall in a temporary directory with an isolated data folder (refuses to run if RUNTIDE is installed).
 * `runtide mcp check --level read|controlled|sensitive`: exercises the MCP server from the CLI.
 * `runtide diagnostics isolation`: which isolation levels can run on this machine.
-* `powershell -File build\tools\test-no-console-windows.ps1 -Cli dist\runtide.exe -Label current`: starts the detached engine and counts console windows that appear while it probes tools, Docker, WSL and git (must be 0; the 0.9.1 build showed 41). `internal/procutil/guard_test.go` additionally fails the Go tests if shipped code starts a process without `procutil.Hide`.
+* `powershell -File build\tools\test-no-console-windows.ps1 -Cli dist\runtide.exe -Label current`: starts the detached engine and counts console windows that appear while it probes tools, Docker, WSL and git (must be 0; the 0.9.1 build showed 41; the 1.0.0 build shows 0). `internal/procutil/guard_test.go` additionally fails the Go tests if shipped code starts a process without `procutil.Hide`.
 * `tests/linux/server-smoke.sh`: the Linux server smoke test (driven by the Go scenario test through WSL).
 
 ## Gotchas

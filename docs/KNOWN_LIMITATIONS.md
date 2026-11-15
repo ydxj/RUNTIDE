@@ -1,25 +1,26 @@
-# Known limitations (0.9.2)
+# Known limitations (1.0.0)
 
-What RUNTIDE does not do, what has not been verified, and why this release is **0.9.2** rather than 1.0.0. See also
+What RUNTIDE does not do and what has not been verified. See also
 [SECURITY_REVIEW.md](SECURITY_REVIEW.md#known-limitations-security-relevant).
 
-## Why this is not 1.0.0
+## The 1.0.0 criteria
 
-The 1.0.0 criteria in [V1_IMPLEMENTATION_PLAN.md](V1_IMPLEMENTATION_PLAN.md) are not all met:
+The criteria in [V1_IMPLEMENTATION_PLAN.md](V1_IMPLEMENTATION_PLAN.md), and the evidence for each:
 
 | Criterion | State |
 | --- | --- |
 | Critical workflows work (desktop and CLI) | Met: Playwright and scenario tests |
-| Data persistence and migration validated | Met for 0.1 → current (test database migration with backup); crash recovery tested |
+| Data persistence and migration validated | Met for 0.1 to current (test database migration with backup); crash recovery tested |
 | Security review completed, no known critical/high open | Met as a self-review; no external audit |
 | Release build succeeds | Met |
-| **Installer behaviour tested** | **Partly**: see "Installer" below |
+| Installer behaviour tested | Met on Windows 11 (fresh install, upgrade from 0.2.0 and from the previous version, uninstall); a clean virtual machine and Windows 10 were not tested |
 | Documentation matches implementation | Met to the best of the authors' checking |
-| **Isolation levels 3 (Docker) tested for real** | **Not met**: Docker Desktop was not running on the build machine. Docker execution was never run end to end |
-| **MCP validated with a real client** | **Not met**: Claude Code and Codex were not available; validated with the Go SDK client and a real stdio handshake only |
-| **Server container image built and run** | **Met in CI**: GitHub Actions builds the image and checks the health endpoint of the running container on every push. Not run on the build machine (no Docker engine there); the Linux binary was also run in WSL2 |
+| Isolation level 3 (Docker) tested for real | **Met**: real containers on Docker 27.4 (busybox); command output came from the Linux userland, `network=none` and `memory=256m` were confirmed on the running container with `docker inspect` |
+| MCP validated with a real client | **Met with a caveat**: driven by the official MCP Inspector (TypeScript SDK) over stdio at all three levels, including a refused call, a refused start before approval and a start after approval. **Claude Code and Codex themselves were not available and were not tried** |
+| Server container image built and run | Met in CI: the image is built and the health endpoint of the running container is checked on every push |
 
-When the two remaining items (Docker task isolation and a real MCP client) have been exercised for real, the version can move to 1.0.0 without code changes, unless they find bugs.
+Testing with a second MCP implementation found a real defect (every tool's output schema was a boolean, which the TypeScript SDK
+rejects, so such a client could not list any tool); it is fixed and guarded by a test.
 
 ## Not implemented
 
@@ -31,10 +32,12 @@ When the two remaining items (Docker task isolation and a real MCP client) have 
 
 ## Not verified end to end
 
-* **Docker isolation** (level 3): command construction and validation are unit-tested; the "never falls back" behaviour is tested;
-  a real container run is skipped when no engine is running and was skipped on the build machine.
+* **Docker isolation** (level 3) *was* run for real (Docker 27.4 with Linux containers, the `busybox` image). Other images, GPU
+  or Windows containers, and rootless or remote engines were not. The container runs as the image's user (root in busybox), the
+  root file system is writable and no capabilities are dropped: hardening beyond `network`, `memory`, `cpus` and the mounts is
+  the image's and your configuration's job.
 * **WSL2 isolation** (level 4) *was* run for real on the build machine (Ubuntu on WSL2). Other distributions were not.
-* **Claude Code, Codex** and other MCP products.
+* **Claude Code, Codex** and other MCP products. Only the official MCP Inspector (TypeScript SDK) and the Go SDK client were used.
 * **Cross-machine replay**: a receipt recorded on one machine and replayed on another. Same-machine replay is tested.
 * Clean-VM installation and Windows 10 (the build machine is Windows 11).
 * Behaviour with a signed (Authenticode) installer: binaries are **unsigned**, SmartScreen will warn.

@@ -12,7 +12,7 @@
   Nothing is signed or published.
 #>
 param(
-  [string]$Version = "0.9.2",
+  [string]$Version = "1.0.0",
   [switch]$SkipInstaller
 )
 $ErrorActionPreference = 'Stop'

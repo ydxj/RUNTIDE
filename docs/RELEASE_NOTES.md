@@ -1,11 +1,24 @@
 # Release notes
 
-## 0.9.2 (release candidate for 1.0.0)
+## 1.0.0
 
-A fix release for 0.9.0 and 0.9.1. No features and no database changes (schema stays at version 3). Still a **release candidate**:
-Docker task isolation and a real MCP client have not been exercised ([KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
+The first stable release. It includes everything in 0.9.0 and 0.9.1 plus the fixes below, and the two checks that kept 0.9.x from
+being 1.0: a real Docker run and a real MCP client. No new features and no database changes (schema stays at version 3).
+
+### Verified for 1.0.0
+* **Docker isolation ran for real** (Docker 27.4, Linux containers): the command's output came from the container's Linux
+  userland, and `network=none`, `memory=256m` and the single `/workspace` bind mount were confirmed on the running container. The
+  one test that had always skipped now runs and passes.
+* **The MCP server was driven by the official MCP Inspector** (a TypeScript SDK client, independent of the Go SDK) at all three
+  permission levels: 9, 14 and 18 tools; a read-level call to a controlled tool is refused; `start_workspace` is refused until a
+  human approves the exact commands and then runs. **Claude Code and Codex themselves were not available and were not tried.**
+* The server container image is built and its health endpoint checked in CI on every push.
 
 ### Fixed
+* **MCP clients built on the TypeScript SDK could not list any tool.** Every tool's output schema declared its `result` property
+  as the boolean `true`, which is legal JSON Schema but is rejected by the TypeScript SDK (used by Claude Code and the MCP
+  Inspector). The property now has a real schema; a test inspects the raw schemas the way a strict client does. Found by the
+  Inspector run above.
 * **Console windows flashed on screen while RUNTIDE ran** (0.9.0 and 0.9.1; it looks like malware to users). The background engine
   has no console of its own, so Windows opened a new visible console window for every console helper it started: the tool
   version probes (`node`, `npm`, `php`, ...), `docker`, `wsl.exe`, `git`, and command health checks. All of them now start with
@@ -14,7 +27,7 @@ Docker task isolation and a real MCP client have not been exercised ([KNOWN_LIMI
   A test now fails the build if any shipped code starts a process without the helper.
 
 ### Upgrading
-Install over 0.9.1, 0.9.0 or 0.2.0; your data is kept. Stop the old engine first if you want the fix right away
+Install over 0.9.x or 0.2.0; your data is kept. Stop the old engine first if you want the fix right away
 (`runtide daemon stop`); the installer also stops it.
 
 ---

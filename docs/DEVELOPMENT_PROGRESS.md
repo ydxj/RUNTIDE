@@ -1,5 +1,15 @@
 # Development progress
 
+## 1.0.0
+
+The two checks that kept 0.9.x from 1.0 were exercised: Docker ran real containers (and the always-skipped test was corrected: it
+assumed `/etc/os-release`, which the busybox image lacks), and the MCP server was driven by the official MCP Inspector, which found
+a defect every TypeScript-SDK client would have hit (boolean output schemas). Fixed and guarded by tests. Gate decision recorded in
+[V1_IMPLEMENTATION_PLAN.md](V1_IMPLEMENTATION_PLAN.md). Still untried: Claude Code and Codex, a clean VM and Windows 10,
+cross-machine replay. Details: [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+---
+
 ## 0.9.2: fix release
 
 Fixes the console windows that flashed whenever the background engine ran a helper program (tool probes, Docker, WSL, git, health

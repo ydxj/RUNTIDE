@@ -1,8 +1,8 @@
 # Using RUNTIDE with Claude Code
 
-> **Status:** these steps follow Claude Code's documented MCP registration, and the RUNTIDE MCP server is tested with the Go SDK
-> client. A live session with Claude Code was **not** run during development; treat the steps as documentation to verify on your
-> machine.
+> **Status:** these steps follow Claude Code's documented MCP registration. The RUNTIDE MCP server was tested with the Go SDK
+> client and with the official MCP Inspector (a TypeScript SDK client, the same family Claude Code is built on). A live session
+> with Claude Code itself was **not** run; treat the steps as documentation to verify on your machine.
 
 ## 0. Get the exact command
 

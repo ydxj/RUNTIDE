@@ -98,5 +98,9 @@ of security to pass a test. Unavailable integrations are reported as unavailable
 | I Security | Review done ([SECURITY_REVIEW.md](SECURITY_REVIEW.md)): one high-severity finding (links escaping the workspace) fixed |
 | J Packaging | 0.9.0 artifacts built; installer fresh install / startup / upgrade from 0.2.0 / uninstall tested (28 checks) |
 
-**Gate decision:** gates 1 to 5 are met. Gates 6 and 7 and the container part of gate 4 are not, so the version is **0.9.0**.
-Moving to 1.0.0 requires only exercising Docker, a real MCP client and the container build; no code change is known to be needed.
+**Gate decision for 0.9.0:** gates 1 to 5 were met; gates 6 and 7 and the container part of gate 4 were not, so the version was 0.9.0.
+
+**Gate decision for 1.0.0:** Docker was run for real (gate 6), the server image is built and health-checked in CI (gate 4), and the
+MCP server was driven by a real, independent client, the official MCP Inspector, which also found and led to the fix of a
+defect that would have stopped TypeScript-SDK clients (gate 7, with the caveat that Claude Code and Codex themselves were not
+available). The version is **1.0.0**. What remains untried is listed in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).

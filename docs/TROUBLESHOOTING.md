@@ -39,6 +39,6 @@ is on the Logs page.
 ## Console windows keep flashing on screen
 
 Versions 0.9.0 and 0.9.1 opened a short-lived console window for each helper program the background engine ran (tool version
-checks, Docker, WSL, git). It was a defect, not malware, but it looked like it. Update to 0.9.2 or newer, then stop the old engine
+checks, Docker, WSL, git). It was a defect, not malware, but it looked like it. Update to 1.0.0 or newer, then stop the old engine
 (`runtide daemon stop`) so the new one starts. If windows still appear, run
 `powershell -File build\tools\test-no-console-windows.ps1 -Cli <path to runtide.exe> -Label test` and open an issue with its output.

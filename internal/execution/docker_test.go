@@ -77,7 +77,7 @@ task: Run in a container
 isolation: docker
 docker: {image: ` + img + `, network: none, memory: 256m}
 start:
-  - {name: probe, command: sh, args: ['-c', 'cat /etc/os-release | head -1 > os.txt; echo inside-container; ls /workspace > /dev/null']}
+  - {name: probe, command: sh, args: ['-c', 'uname -s > os.txt; echo inside-container; ls /workspace > /dev/null']}
 verify:
   name: acceptance
   checks:
@@ -94,5 +94,7 @@ verify:
 	assert.Equal(t, "passed", sum.Overall)
 	b, err := os.ReadFile(filepath.Join(e.root, "os.txt"))
 	require.NoError(t, err)
-	assert.NotContains(t, strings.ToLower(string(b)), "windows", "written by the container's Linux userland")
+	// `uname -s` prints the kernel name: "Linux" proves the command ran in the Linux container, not on Windows.
+	// (Not /etc/os-release: minimal images such as busybox do not ship it.)
+	assert.Equal(t, "linux", strings.ToLower(strings.TrimSpace(string(b))), "written by the container's Linux userland")
 }
