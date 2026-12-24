@@ -8,7 +8,7 @@ Requirements: Go (see `go.mod`), Node.js 22+, the WebView2 runtime, and for the 
 (`go install github.com/wailsapp/wails/v2/cmd/wails@latest`). No C compiler is needed.
 
 ```powershell
-git clone <your fork>; cd RUNTIDE
+git clone https://github.com/ydxj/RUNTIDE; cd RUNTIDE
 cd frontend; npm ci; npm run build; cd ..      # go:embed needs frontend/dist
 go test ./cmd/... ./internal/... -count=1
 go build -o dist\runtide.exe .\cmd\runtide
