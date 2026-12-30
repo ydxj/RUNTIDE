@@ -238,6 +238,7 @@ type Env interface {
 	Dir() string
 	RunCommand(ctx context.Context, name, exe string, args []string, dir string, timeout time.Duration) (CommandOutcome, error)
 	ServiceHealth(name string) (running bool, health string, known bool)
+	Services() []string // every configured service, running or not
 	RunningServices() []string
 }
 
@@ -399,7 +400,7 @@ func execute(ctx context.Context, env Env, c Check, r *domain.VerificationResult
 	case "services_healthy":
 		names := c.Services
 		if len(names) == 0 {
-			names = env.RunningServices()
+			names = env.Services()
 		}
 		if len(names) == 0 {
 			r.Status, r.Error = domain.VNotApplicable, "the execution has no services"

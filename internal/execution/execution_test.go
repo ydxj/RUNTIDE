@@ -282,6 +282,42 @@ func TestVerificationFailureFailsExecutionAndSkipsDependents(t *testing.T) {
 	assert.Equal(t, "failed", got.Verification)
 }
 
+func TestVerificationFailsWhenAServiceCrashed(t *testing.T) {
+	e := setup(t)
+	apiPort, workerPort := freePort(t), freePort(t)
+	y := fmt.Sprintf(`version: 1
+services:
+  - {name: api, command: '%[1]s', env: {EXEC_HELPER: serve, HELPER_PORT: '%[2]d'}, healthcheck: {type: tcp, port: %[2]d, interval_sec: 1}}
+  - {name: worker, command: '%[1]s', env: {EXEC_HELPER: serve, HELPER_PORT: '%[3]d'}, healthcheck: {type: tcp, port: %[3]d, interval_sec: 1}}
+verify:
+  name: v
+  checks:
+    - {name: healthy, type: services_healthy, timeout_sec: 1}
+`, exe(), apiPort, workerPort)
+	ws := e.workspace(t, y)
+	require.NoError(t, e.m.ApproveWorkspace(ws.ID))
+	x, _ := e.m.NewExecution(ws.ID, "")
+	require.NoError(t, e.m.Start(context.Background(), x.ID))
+
+	// The worker dies after it was ready; the api keeps running.
+	inf, ok := e.sup.Get(svcKey(x.ID, "worker"))
+	require.True(t, ok)
+	proc, err := os.FindProcess(inf.PID)
+	require.NoError(t, err)
+	require.NoError(t, proc.Kill())
+	require.Eventually(t, func() bool {
+		inf, _ := e.sup.Get(svcKey(x.ID, "worker"))
+		return inf.State == supervisor.StateFailed
+	}, 5*time.Second, 50*time.Millisecond)
+
+	results, sum, err := e.m.Verify(context.Background(), x.ID, nil)
+	require.NoError(t, err)
+	assert.Equal(t, "failed", sum.Overall, "%+v", results)
+	assert.Contains(t, results[0].Error, `service "worker" is not healthy`)
+	got, _ := e.st.GetExecution(x.ID)
+	assert.Equal(t, domain.StateFailed, got.State)
+}
+
 func TestCancelStopsRunningCommandAndService(t *testing.T) {
 	e := setup(t)
 	port := freePort(t)
