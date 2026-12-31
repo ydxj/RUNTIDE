@@ -576,6 +576,13 @@ func (v *verifEnv) ServiceHealth(name string) (bool, string, bool) {
 	}
 	return inf.State == supervisor.StateRunning, string(inf.Health), true
 }
+func (v *verifEnv) Services() []string {
+	var out []string
+	for _, s := range v.a.cfg.Services {
+		out = append(out, s.Name)
+	}
+	return out
+}
 func (v *verifEnv) RunningServices() []string {
 	var out []string
 	prefix := svcKey(v.a.id, "")

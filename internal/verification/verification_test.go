@@ -30,6 +30,13 @@ func (f *fakeEnv) ServiceHealth(n string) (bool, string, bool) {
 	h, ok := f.services[n]
 	return h != "", h, ok
 }
+func (f *fakeEnv) Services() []string {
+	var out []string
+	for n := range f.services {
+		out = append(out, n)
+	}
+	return out
+}
 func (f *fakeEnv) RunningServices() []string {
 	var out []string
 	for n, h := range f.services {
@@ -130,6 +137,28 @@ func TestServicesChecksAndWhenFile(t *testing.T) {
 	env.services["api"] = "unhealthy"
 	rs, _ = parse(t, y).Run(context.Background(), env)
 	assert.Equal(t, domain.VTimedOut, byName(rs)["up"].Status)
+}
+
+func TestServicesHealthyDefaultsToAllServicesIncludingStopped(t *testing.T) {
+	y := "name: x\nchecks:\n  - {name: build, command: c}\n  - {name: up, type: services_healthy, timeout_sec: 1}\n"
+	for name, tc := range map[string]struct {
+		services map[string]string
+		status   string
+		overall  string
+	}{
+		"all healthy":     {map[string]string{"api": "healthy", "worker": "not-monitored"}, domain.VPassed, "passed"},
+		"one stopped":     {map[string]string{"api": "healthy", "worker": ""}, domain.VTimedOut, "failed"},
+		"all stopped":     {map[string]string{"worker": ""}, domain.VTimedOut, "failed"},
+		"none configured": {nil, domain.VNotApplicable, "passed"},
+	} {
+		rs, sum := parse(t, y).Run(context.Background(), &fakeEnv{dir: t.TempDir(), services: tc.services})
+		up := byName(rs)["up"]
+		assert.Equal(t, tc.status, up.Status, name)
+		assert.Equal(t, tc.overall, sum.Overall, name)
+		if tc.status == domain.VTimedOut {
+			assert.Contains(t, up.Error, `service "worker" is not healthy`, name)
+		}
+	}
 }
 
 func TestFailFast(t *testing.T) {
